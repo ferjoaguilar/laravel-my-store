@@ -1,6 +1,6 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\User;
 use Illuminate\Support\Facades\Route;
 
 
@@ -13,9 +13,7 @@ Route::middleware('api.key')->group(function(){
     // Agregar prefijo
     Route::prefix('v1/user')->group(function(){
         // Nuevo usuario
-        Route::post('/signin', function(){
-            return response()->json(['message' => 'Create new user']);
-        });
+        Route::post('/signin', [User::class, 'register']);
 
         // Login de usuario
         Route::post('/login', function(){
