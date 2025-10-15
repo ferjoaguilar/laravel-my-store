@@ -49,4 +49,76 @@ class User extends Controller
             ], 500);
         }
     }
+
+    public function login(Request $request){
+
+        // VALIDAR DATOS DE ENTRADA
+        $validator = Validator::make($request->all(), [
+            'email' => 'required|string|email|max:100',
+            'password' => 'required|string|min:8'
+        ]);
+
+
+        if ($validator->fails()){
+            return response()->json([
+                'status' => 'validation_error',
+                'errors' => $validator->errors()
+            ], 422);
+        }
+
+        try{
+            // Buscar al usuario por Email
+            $user = UserModel::where('email', $request->email)->first();
+
+            if (!$user){
+                return response()->json([
+                    'status' => 'user_not_found',
+                    'message' => 'Invalid credentials'
+                ],401);
+            }
+
+            // Verificar si el usuario esta activo
+            if(!$user->is_active){
+                return response()->json([
+                    'status' => 'user_not_active',
+                    'message' => 'Account is inactive. Please contact support.'
+                ], 401);
+            }
+
+            // Verificar si la cuenta esta bloquedada por intentos fallidos
+            if($user->login_attempts >= 5){
+                return response()->json([
+                    'status' => 'account_locked',
+                    'message' => 'Account locked due to multiple failed login attempts. Please try again later.'
+                ], 401);
+            }
+
+            // Verificar la contraseña
+            if (!Hash::check($request->password, $user->password)){
+                $user->increment('login_attempts');
+                return response()->json([
+                    'status' => 'invalid_credentials',
+                    'message' => 'Invalid credentials',
+                    /* 'attempts_remaining' => max(0, 5 - $user->login_attempts) */
+                ], 401);
+            }
+
+            // RESETAR INTENTOS DE INICIO DE SESION
+            $user->login_attempts = 0;
+            $user->last_login = now();
+            $user->save();
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Login successful',
+            ], 200);
+
+
+        }catch(\Exception $e){
+            return response()->json([
+                'status' => 'database_error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
