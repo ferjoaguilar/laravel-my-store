@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User as UserModel;
 use Illuminate\Support\Facades\Hash;
+use App\Services\JWTService;
 
 class User extends Controller
 {
@@ -50,7 +51,7 @@ class User extends Controller
         }
     }
 
-    public function login(Request $request){
+    public function login(Request $request, JWTService $jwtService){
 
         // VALIDAR DATOS DE ENTRADA
         $validator = Validator::make($request->all(), [
@@ -108,9 +109,19 @@ class User extends Controller
             $user->last_login = now();
             $user->save();
 
+            // GENERAR TOKENS JWT
+            $tokenPayload = [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'role' => $user->role
+            ];
+            
+            $tokens = $jwtService->generateTokenPair($tokenPayload);
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Login successful',
+                'data' => $tokens
             ], 200);
 
 
