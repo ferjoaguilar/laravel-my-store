@@ -2,14 +2,44 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Session;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use App\Models\User as UserModel;
 use Illuminate\Support\Facades\Hash;
 use App\Services\JWTService;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class User extends Controller
 {
+
+    private function getGeolocation($ipAddress){
+        try{
+           $response = Http::timeout(5)->get("https://api.ipquery.io/{$ipAddress}");
+
+           if($response->successful()){
+            $data = $response->json();
+            return [
+                'country' => $data['location']['country'] ?? null,
+                'city' => $data['location']['city'] ?? null,
+                'latitude' => $data['location']['latitude'] ?? null,
+                'longitude' => $data['location']['longitude'] ?? null
+            ];
+           }
+        }
+        catch(\Exception $e){
+            Log::warning('Error al obtener la geolocalizacion: ' . $e->getMessage());
+        }
+
+        /* return [
+            'country' => null,
+            'city' => null,
+            'latitude' => null,
+            'longitude' => null
+        ]; */
+    }
+    
     public function register(Request $request){
         // Validar los datos de entrada
         $validator = Validator::make($request->all(),[
@@ -56,7 +86,8 @@ class User extends Controller
         // VALIDAR DATOS DE ENTRADA
         $validator = Validator::make($request->all(), [
             'email' => 'required|string|email|max:100',
-            'password' => 'required|string|min:8'
+            'password' => 'required|string|min:8',
+            'ip_public' => 'required|ip'
         ]);
 
 
@@ -108,6 +139,22 @@ class User extends Controller
             $user->login_attempts = 0;
             $user->last_login = now();
             $user->save();
+
+            /* REGISTRAR SESSION CON LOCALIZACION */
+            $ipAddress = $request->ip_public;
+
+            $geoData = $this->getGeolocation($ipAddress);
+
+            // REGISTRAR EN LA BASE DE DATOS (TABLA SESSIONS)
+            Session::create([
+                'user_id' => $user->id,
+                'ip_address' => $ipAddress,
+                'country' => $geoData['country'],
+                'city' => $geoData['city'],
+                'latitude' => $geoData['latitude'],
+                'longitude' => $geoData['longitude']
+            ]);
+            
 
             // GENERAR TOKENS JWT
             $tokenPayload = [
