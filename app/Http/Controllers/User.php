@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Hash;
 use App\Services\JWTService;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use App\Services\WebHookService;
 
 class User extends Controller
 {
@@ -68,11 +69,23 @@ class User extends Controller
                 'login_attempts' => 0,
             ]);
 
+            // ENVIAR WEBHOOK
+            $webHookService = new WebHookService();
+            $webHookService->sendWelcomeEmail([
+                'type' => 'welcome_new_user',
+                'user' => [
+                    'name' => $request->name,
+                    'lastname' => $request->lastname,
+                    'email' => $request->email
+                ]
+            ]);
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'User created successfully',
                 'data' => $user
             ], 201);
+
         } catch (\Exception $e){
             return response()->json([
                 'status' => 'database_error',
@@ -164,6 +177,20 @@ class User extends Controller
             ];
             
             $tokens = $jwtService->generateTokenPair($tokenPayload);
+
+            // ENVIAR WEBHOOK
+            $webHookService = new WebHookService();
+            $webHookService->sendLoginSession([
+                'user' => [
+                    'name' => $user->name,
+                    'lastname' => $user->lastname,
+                    'email' => $user->email
+                ],
+                'geolocation' => [
+                    'country' => $geoData['country'] ?? 'Unknown',
+                    'city' => $geoData['city'] ?? 'Unknown'
+                ]
+            ]);
 
             return response()->json([
                 'status' => 'success',
