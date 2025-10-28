@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\User;
 use Illuminate\Support\Facades\Route;
 
@@ -20,6 +21,11 @@ Route::middleware('api.key')->group(function(){
 
         // Obtener usuario por ID
         Route::get('/{id}', [User::class, 'getUserById'])->middleware('jwt.auth');
+
+    });
+
+    Route::prefix('v1/products')->group(function (){
+        Route::post('/', [ProductController::class, 'store']);
     });
 
 });
