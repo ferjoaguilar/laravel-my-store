@@ -17,6 +17,9 @@ Route::middleware('api.key')->group(function(){
 
         // Login de usuario
         Route::post('/login', [User::class, 'login']);
+
+        // Obtener usuario por ID
+        Route::get('/{id}', [User::class, 'getUserById'])->middleware('jwt.auth');
     });
 
 });
