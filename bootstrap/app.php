@@ -15,7 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Registrar el middleware personalizado
         $middleware->alias([
             'api.key' => \App\Http\Middleware\ApiKeyMiddleware::class,
-            'jwt.auth' => \App\Http\Middleware\JWTAuthMiddleware::class
+            'jwt.auth' => \App\Http\Middleware\JWTAuthMiddleware::class,
+            'manager' => \App\Http\Middleware\ManagerMiddleware::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

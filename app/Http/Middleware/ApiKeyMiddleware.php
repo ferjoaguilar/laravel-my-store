@@ -15,6 +15,10 @@ class ApiKeyMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
+
+        // FORZAR Que todas las peticiones esperen y retornen un JSON 
+        $request->headers->set('Accept', 'application/json');
+
         $apiKey = $request->header('X-API-Key');
 
         // Obtener la api key del archivo .env

@@ -7,6 +7,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Session extends Model
 {
+
+    protected $table = 'user_sessions';
+
+    /* PROPIEDADES */
     protected $fillable = [
         'user_id',
         'ip_address',

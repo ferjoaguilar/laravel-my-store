@@ -24,8 +24,8 @@ Route::middleware('api.key')->group(function(){
 
     });
 
-    Route::prefix('v1/products')->group(function (){
-        Route::post('/', [ProductController::class, 'store']);
+    Route::prefix('v1/products')->middleware('jwt.auth')->group(function (){
+        Route::post('/', [ProductController::class, 'store'])->middleware('manager');
     });
 
 });
