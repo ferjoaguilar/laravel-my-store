@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\User;
+use App\Http\Controllers\ImageController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -26,6 +27,9 @@ Route::middleware('api.key')->group(function(){
 
     Route::prefix('v1/products')->middleware('jwt.auth')->group(function (){
         Route::post('/', [ProductController::class, 'store'])->middleware('manager');
+        Route::get('/', [ProductController::class, 'index']);
+        Route::post('/upload-image', [ImageController::class, 'upload']);
+        
     });
 
 });
