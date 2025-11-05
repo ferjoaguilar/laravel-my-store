@@ -22,6 +22,7 @@ class StoreProductRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'user_id' => 'nullable|exists:users,id',
             'name' => 'required|string|max:255',
             'description' => 'required|string',
             'sku' => 'required|string|unique:products,sku|max:255',

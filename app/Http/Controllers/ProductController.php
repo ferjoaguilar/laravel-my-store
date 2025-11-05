@@ -13,7 +13,7 @@ class ProductController extends Controller
      */
     public function index()
     {
-        $products = Product::all();
+        $products = Product::with('user:id,name,email')->get();
 
         return response()->json([
             'status' => 'success',
@@ -35,7 +35,20 @@ class ProductController extends Controller
      */
     public function store(StoreProductRequest $request)
     {
-        $product = Product::create($request->validated());
+
+        // Obtener la data validada
+        $validated = $request->validated();
+
+        // Validar el user_id
+        if(!isset($validated['user_id'])){
+            $validated['user_id'] = $request->input('auth_user_id');
+        }
+
+
+        $product = Product::create($validated);
+
+        // Cargar la relacion
+        $product->load('user:id,name,email');
 
         return response()->json([
             'status' => 'success',
