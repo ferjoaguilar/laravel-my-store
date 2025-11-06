@@ -15,7 +15,7 @@ class JWTService{
     public function __construct()
     {
         $this->secretKey = config('app.key');
-        $this->refreshSecretKey = config('app.key') . '_refresh';
+        $this->refreshSecretKey = config('app.key');
     }
 
     /* Generar access_token */

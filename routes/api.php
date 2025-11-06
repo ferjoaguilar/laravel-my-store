@@ -23,6 +23,9 @@ Route::middleware('api.key')->group(function(){
         // Obtener usuario por ID
         Route::get('/{id}', [User::class, 'getUserById'])->middleware('jwt.auth');
 
+        // Refresh token
+        Route::post('/refresh', [User::class, 'refreshToken']);
+
     });
 
     Route::prefix('v1/products')->middleware('jwt.auth')->group(function (){

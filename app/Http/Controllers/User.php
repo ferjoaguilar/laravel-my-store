@@ -256,5 +256,65 @@ class User extends Controller
             ], 500);
         }
     }
+
+
+    public function refreshToken(Request $request, JWTService $jwtService){
+        // Validar que exista el refresh token
+        $validator = Validator::make($request->all(), [
+            'refresh_token' => 'required|string'
+        ]);
+
+        if ($validator->fails()){
+            return response()->json([
+                'status' => 'validation_error',
+                'message' => $validator->errors()
+            ],422);
+        }
+
+        try{
+            // Decodificar el refresh token
+            $decoded = $jwtService->decodeRefreshToken($request->refresh_token);
+
+            // Verifica que sea un refresh token
+            if($decoded->type !== 'refresh_token'){
+                return response()->json([
+                    'status' => 'invalid_token',
+                    'message' => 'Invalid token type'
+                ], 401);
+            }
+
+            // Verificar que el usuario exista y que este activo
+            $user = UserModel::find($decoded->user_id);
+
+            if (!$user || !$user->is_active){
+                return response()->json([
+                    'status' => 'user_not_active',
+                    'message' => 'Account is inactive. Please contact support.'
+                ], 401);
+            }
+
+            // Generar nuevos tokens
+            $tokenPayload = [
+                'user_id' => $user->id,
+                'email' => $user->email,
+                'role' => $user->role
+            ];
+
+            // Generar un nuevo access_token
+            $accessToken = $jwtService->generateAccessToken($tokenPayload);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Refresh token successful',
+                'access_token' => $accessToken
+            ], 200);
+        }
+        catch(\Exception $e){
+            return response()->json([
+                'status' => 'database_error',
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
 }
 
