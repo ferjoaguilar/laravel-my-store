@@ -316,5 +316,44 @@ class User extends Controller
             ], 500);
         }
     }
+
+    public function validateAccessToken(Request $request, JWTService $jwtService){
+        // Validar que exista el access token
+        $validator = Validator::make($request->all(), [
+            'access_token' => 'required|string'
+        ]);
+
+        if ($validator->fails()){
+            return response()->json([
+                'status' => 'validation_error',
+                'message' => $validator->errors()
+            ],422);
+        }
+
+        try{
+             // Decodificar el refresh token
+            $decoded = $jwtService->decodeAccessToken($request->access_token);
+
+            // Verifica que sea un refresh token
+            if($decoded->type !== 'access_token'){
+                return response()->json([
+                    'status' => 'invalid_token',
+                    'message' => 'Invalid token type'
+                ], 401);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Access token is valid',
+                'data' => $decoded
+            ],200);
+        }
+        catch(\Exception $e){
+            return response()->json([
+                'status' => 'access_token_invalid',
+                'message' => 'Access token is invalid or expired'
+            ], 401);
+        }
+    }
 }
 

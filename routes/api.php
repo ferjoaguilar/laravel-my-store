@@ -26,6 +26,9 @@ Route::middleware('api.key')->group(function(){
         // Refresh token
         Route::post('/refresh', [User::class, 'refreshToken']);
 
+        // Validar access token
+        Route::post('/validate-access-token', [User::class, 'validateAccessToken']);
+
     });
 
     Route::prefix('v1/products')->middleware('jwt.auth')->group(function (){
